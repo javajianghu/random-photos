@@ -1,0 +1,13 @@
+node_modules
+dist
+data
+.git
+.gitignore
+.env
+*.log
+.DS_Store
+test
+README.md
+Dockerfile
+docker-compose.yaml
+build-multiarch.sh

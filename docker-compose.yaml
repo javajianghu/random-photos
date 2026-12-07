@@ -1,0 +1,19 @@
+services:
+  random-photos:
+    build: .
+    image: random-photos:latest
+    container_name: random-photos
+    restart: always
+    ports:
+      - "${RP_PORT:-8321}:8321"
+    environment:
+      # 访问密码：局域网/公网部署务必设置；留空则无需登录
+      RP_PASSWORD: ${RP_PASSWORD:-}
+      # 容器内初始照片目录（也可启动后在页面「设置」中修改）
+      RP_PHOTO_DIR: ${RP_PHOTO_DIR:-/photos}
+      RP_THUMB_SIZE: ${RP_THUMB_SIZE:-512}
+    volumes:
+      # 运行数据（配置/索引/缩略图缓存）持久化，重建容器不丢失
+      - ${PWD}/data:/data
+      # 宿主机照片目录 → 容器内 /photos；只读浏览可在末尾加 :ro
+      - ${RP_PHOTO_HOST_DIR:-./data/test-photos}:/photos

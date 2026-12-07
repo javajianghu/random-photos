@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>随机照片</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div id="app">
+    <header id="topbar">
+      <div class="brand">随机照片</div>
+      <div id="status" class="status"></div>
+      <div class="top-actions">
+        <select id="sortSelect" title="排序方式">
+          <option value="time_desc">时间 · 新→旧</option>
+          <option value="time_asc">时间 · 旧→新</option>
+          <option value="name_asc">名称 · A→Z</option>
+          <option value="name_desc">名称 · Z→A</option>
+        </select>
+        <button id="settingsBtn" class="ghost" title="设置照片目录">设置</button>
+      </div>
+    </header>
+
+    <main id="stage">
+      <div id="empty" class="empty hidden">
+        <p>还没有照片。</p>
+        <p>请先在「设置」中指定服务器上的照片目录。</p>
+        <button id="emptySettingsBtn" class="primary">打开设置</button>
+      </div>
+      <div id="loading" class="empty hidden">正在加载照片…</div>
+      <div id="hero" class="hero hidden">
+        <img id="heroImg" alt="" />
+        <div id="heroSpinner" class="spinner hidden"></div>
+      </div>
+    </main>
+
+    <footer id="infobar" class="hidden">
+      <div class="photo-meta">
+        <div id="photoName" class="photo-name"></div>
+        <div id="photoLoc" class="photo-loc"></div>
+      </div>
+      <div class="actions">
+        <button id="prevBtn" class="ghost" title="上一张（←）">‹ 上一张</button>
+        <button id="randomBtn" class="primary" title="随机一张（空格）">随机一张</button>
+        <button id="nextBtn" class="ghost" title="下一张（→）">下一张 ›</button>
+        <button id="openBtn" class="ghost" title="打开查看器：缩放 / 滑动（Enter）">查看大图</button>
+        <button id="renameBtn" class="ghost">重命名</button>
+        <button id="revealBtn" class="ghost" title="在访达中显示该文件">定位文件</button>
+        <button id="deleteBtn" class="danger">删除</button>
+      </div>
+    </footer>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <dialog id="settingsDialog">
+      <form method="dialog" id="settingsForm">
+        <h2>设置</h2>
+        <label>照片目录（服务器上的绝对路径，可添加多个）</label>
+        <div id="photoDirList" class="dir-list"></div>
+        <button type="button" id="addDirBtn" class="ghost add-dir">＋ 添加目录</button>
+        <label class="check">
+          <input id="recursiveInput" type="checkbox" checked />
+          包含子文件夹
+        </label>
+        <div class="dialog-actions">
+          <button type="button" id="rescanBtn" class="ghost">重新扫描</button>
+          <button type="button" id="settingsCancelBtn" class="ghost">取消</button>
+          <button type="submit" id="settingsSaveBtn" class="primary">保存并扫描</button>
+        </div>
+        <p id="settingsMsg" class="msg"></p>
+      </form>
+    </dialog>
+
+    <dialog id="renameDialog">
+      <form method="dialog" id="renameForm">
+        <h2>重命名</h2>
+        <input id="renameInput" type="text" autocomplete="off" />
+        <p class="msg">扩展名需保持不变。</p>
+        <div class="dialog-actions">
+          <button type="button" id="renameCancelBtn" class="ghost">取消</button>
+          <button type="submit" class="primary">确定</button>
+        </div>
+        <p id="renameMsg" class="msg"></p>
+      </form>
+    </dialog>
+
+    <dialog id="loginDialog">
+      <form method="dialog" id="loginForm">
+        <h2>请输入访问密码</h2>
+        <input id="passwordInput" type="password" autocomplete="current-password" />
+        <div class="dialog-actions">
+          <button type="submit" class="primary">登录</button>
+        </div>
+        <p id="loginMsg" class="msg"></p>
+      </form>
+    </dialog>
+  </div>
+  <script type="module" src="/main.js"></script>
+</body>
+</html>

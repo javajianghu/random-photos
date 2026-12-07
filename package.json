@@ -1,0 +1,31 @@
+{
+  "name": "random-photos",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "dev": "node --watch server/index.js",
+    "build": "vite build",
+    "start": "node server/index.js",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "chokidar": "^4.0.3",
+    "express": "^4.21.2",
+    "photoswipe": "^5.4.4",
+    "sharp": "^0.33.5",
+    "trash": "^9.0.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.2",
+    "vite": "^6.3.5"
+  },
+  "allowScripts": {
+    "sharp@0.33.5": true,
+    "esbuild@0.25.12": true,
+    "fsevents@2.3.3": true
+  }
+}
