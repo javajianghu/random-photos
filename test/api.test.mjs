@@ -112,7 +112,27 @@ test('名称排序与按序号取窗口', async () => {
   const r = await req('GET', '/api/window?index=0&sort=name_asc&limit=2');
   assert.equal(r.status, 200);
   assert.equal(r.data.photos[0].rel, 'img-00.jpg');
-  assert.equal(r.data.photos.length, 3);
+  assert.equal(r.data.photos.length, 2);
+  assert.equal(r.data.startIndex, 0);
+});
+
+test('按序号取窗口为精确切片：起点与条数一致，相邻窗口不重叠', async () => {
+  const a = await req('GET', '/api/window?index=0&sort=time_desc&limit=5');
+  const b = await req('GET', '/api/window?index=5&sort=time_desc&limit=5');
+  const c = await req('GET', '/api/window?index=10&sort=time_desc&limit=5');
+  assert.equal(a.data.startIndex, 0);
+  assert.equal(b.data.startIndex, 5);
+  assert.equal(c.data.startIndex, 10);
+  assert.equal(a.data.photos.length, 5);
+  assert.equal(b.data.photos.length, 5);
+  assert.equal(c.data.photos.length, 2); // 尾部不足 limit 时只返回剩余
+  const all = [...a.data.photos, ...b.data.photos, ...c.data.photos];
+  assert.equal(new Set(all.map((p) => p.rel)).size, 12, '拼接完整列表不应有重复照片');
+  all.forEach((p, i) => assert.equal(p.rank, i, '序号应连续'));
+  // 中间切片：起点必须是请求的 index，而不是被钳到 0
+  const mid = await req('GET', '/api/window?index=8&sort=time_desc&limit=3');
+  assert.equal(mid.data.startIndex, 8);
+  assert.deepEqual(mid.data.photos.map((p) => p.rel), ['img-08.jpg', 'img-09.jpg', 'img-10.jpg']);
 });
 
 test('缩略图与原图可访问', async () => {

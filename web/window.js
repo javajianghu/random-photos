@@ -47,26 +47,38 @@ export class PhotoWindow {
     return index - data.startIndex;
   }
 
+  // 返回前部新补入的照片数量：补入后所有已有下标整体后移，调用方需据此校正当前下标
   async ensureAround(i) {
-    if (this.busy || !this.items.length) return;
+    if (this.busy || !this.items.length) return 0;
     this.busy = true;
+    let prepended = 0;
     try {
       if (i <= EDGE && this.startIndex > 0) {
         const from = Math.max(0, this.startIndex - LIMIT);
         const data = await api.window({ index: from, sort: this.sort, limit: this.startIndex - from });
         if (data.photos.length) {
-          this.items = data.photos.concat(this.items);
-          this.startIndex = from;
+          // 用服务端返回的实际起点，拼接前去掉可能重叠的旧照片，避免窗口出现重复
+          const have = new Set(this.items.map((p) => p.rel));
+          const fresh = data.photos.filter((p) => !have.has(p.rel));
+          if (fresh.length) {
+            this.items = fresh.concat(this.items);
+            this.startIndex = data.startIndex;
+            prepended = fresh.length;
+          }
         }
       }
       const end = this.startIndex + this.items.length;
       if (i >= this.items.length - EDGE && end < this.total) {
         const data = await api.window({ index: end, sort: this.sort, limit: Math.min(LIMIT, this.total - end) });
-        if (data.photos.length) this.items = this.items.concat(data.photos);
+        if (data.photos.length) {
+          const have = new Set(this.items.map((p) => p.rel));
+          this.items = this.items.concat(data.photos.filter((p) => !have.has(p.rel)));
+        }
       }
     } finally {
       this.busy = false;
     }
+    return prepended;
   }
 
   // 删除后：优先用同位置的新照片补位，保持浏览不中断

@@ -185,9 +185,20 @@ app.get('/api/window', (req, res) => {
     anchor = db.getByRel(toInternalRel(req.query.rel));
     if (!anchor) return res.status(404).json({ error: '锚点照片不在索引中' });
   } else if (req.query.index !== undefined) {
+    // 按序号精确切片：从 index 开始、最多返回 limit 条。
+    // 不能复用 windowAround 的锚点语义（起点会被钳到 0、尾部多取一条），
+    // 否则翻页延伸时返回的片段与已有窗口重叠，拼接后出现重复照片。
     const idx = Math.max(0, Number(req.query.index) || 0);
-    if (idx >= db.count(dir)) return res.status(404).json({ error: '序号超出范围' });
-    anchorOverride = idx;
+    const total = db.count(dir);
+    if (idx >= total) return res.status(404).json({ error: '序号超出范围' });
+    const rows = db.rowsAt(sort, idx, Math.min(limit, total - idx), dir);
+    return res.json({
+      sort,
+      total,
+      anchorIndex: idx,
+      startIndex: idx,
+      photos: rows.map((r, i) => photoDto(r, idx + i)),
+    });
   } else {
     anchor = db.randomPhoto();
   }

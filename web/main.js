@@ -141,7 +141,12 @@ async function goto(i) {
   if (i < 0 || i >= win.length) return;
   cur = i;
   updateHero();
-  win.ensureAround(cur).then(() => win.reindex()).catch(() => {});
+  win.ensureAround(cur).then((added) => {
+    // 前部补入新照片会使当前下标后移，必须同步校正，否则会停在旧照片上
+    cur += added;
+    win.reindex();
+    updateHero();
+  }).catch(() => {});
   preloadAround();
 }
 
@@ -243,9 +248,11 @@ function openViewer() {
     // 只有窗口确实增长后才刷新查看器数据源；
     // refreshSlideContent 会再次触发 change，无条件刷新会形成无限循环
     const before = win.length;
-    win.ensureAround(cur).then(() => {
+    win.ensureAround(cur).then((added) => {
+      cur += added;
       win.reindex();
       if (win.length !== before) syncViewer();
+      else if (added) updateHero();
     }).catch(() => {});
     preloadAround();
   });
